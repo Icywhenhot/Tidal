@@ -54,9 +54,6 @@ public class WaveRenderer {
         Camera camera = mc.gameRenderer.getMainCamera();
 
         float shaderSink = IrisCompat.isShaderPackActive() ? (float) WavifyConfig.shaderWaveYSink : 0f;
-        float baseOffset = (float) WavifyConfig.waveYOffset;
-        float foamBase = baseOffset;
-        float bodyBase = baseOffset + shaderSink;
 
         Sheets sheets = new Sheets(
                 this.spriteHandler.getWaveSprite(WavifySprites.MOVING_TEXTURE_ID),
@@ -68,14 +65,14 @@ public class WaveRenderer {
         );
 
         for (Wave wave : waves) {
-            renderWave(poseStack, buffer, camera, wave, tickDelta, sheets, bodyBase, foamBase);
+            renderWave(poseStack, buffer, camera, wave, tickDelta, sheets, shaderSink);
         }
 
         if (WavifyConfig.enableWetOverlay) renderOverlays(poseStack, buffer, camera, handler.coveredBlocks);
     }
 
     private void renderWave(PoseStack matrices, VertexConsumer buffer, Camera camera, Wave wave, float delta,
-                            Sheets sheets, float bodyBase, float foamBase) {
+                            Sheets sheets, float shaderSink) {
         if (wave == null) return;
 
         Vec3 center = new Vec3(wave.getX(delta), wave.getY(delta), wave.getZ(delta));
@@ -95,17 +92,14 @@ public class WaveRenderer {
         WaveSprite colorable = washingUp ? sheets.topWashing() : sheets.moving();
         WaveSprite white = washingUp ? sheets.topWashingWhite() : sheets.movingWhite();
 
-        float transparency = (float) WavifyConfig.transparency;
-        float alpha = wave.alpha * transparency;
-        Paint paint = new Paint(wave.red, wave.green, wave.blue, alpha,
-                WavifyConfig.applyTransparencyToFoam ? alpha : wave.alpha, wave.getLight());
+        Paint paint = new Paint(wave.red, wave.green, wave.blue, wave.alpha * (float) WavifyConfig.waveOpacity,
+                wave.alpha * (float) WavifyConfig.foamOpacity, wave.getLight());
 
         int age = wave.getAge();
         int maxAge = wave.getMaxAge();
 
-        float sink = wave.getRenderYSink();
-        float bodyYOffset = bodyBase + sink;
-        float foamYOffset = foamBase + sink;
+        float foamYOffset = wave.getRenderYSink();
+        float bodyYOffset = foamYOffset + shaderSink;
 
         renderWaveColumns(posMatrix, buffer, wave, colorable, white, age, maxAge, paint, bodyYOffset, foamYOffset);
 

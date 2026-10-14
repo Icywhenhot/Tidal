@@ -71,11 +71,13 @@ mixin {
 
 repositories {
     flatDir { dirs 'libs' }
+    maven { url = 'https://maven.shedaniel.me/' }
 }
 
 dependencies {
     minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
     annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
+    implementation fg.deobf("me.shedaniel.cloth:cloth-config-forge:${cloth_config_version}")
 
     if (file('libs/dynamicwaters-10.0.0.jar').exists()) {
         runtimeOnly fg.deobf("blank:dynamicwaters:10.0.0")

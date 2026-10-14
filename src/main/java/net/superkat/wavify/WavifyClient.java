@@ -2,7 +2,9 @@ package net.superkat.wavify;
 
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.BufferUploader;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.Tesselator;
+import com.mojang.blaze3d.vertex.VertexFormat;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.RenderType;
@@ -26,9 +28,28 @@ public class WavifyClient {
 
     public static RenderType getWaveRenderLayer() {
         if (waveRenderLayer == null) {
-            waveRenderLayer = RenderType.entityTranslucent(WavifySpriteHandler.WAVE_ATLAS_ID);
+            waveRenderLayer = WaveLayer.create();
         }
         return waveRenderLayer;
+    }
+
+    private static final class WaveLayer extends RenderType {
+        private WaveLayer() {
+            super("wavify_waves", DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS, 1536, true, true, () -> {}, () -> {});
+        }
+
+        static RenderType create() {
+            return RenderType.create("wavify_waves", DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS, 1536, true, true,
+                    CompositeState.builder()
+                            .setShaderState(RENDERTYPE_ENTITY_TRANSLUCENT_SHADER)
+                            .setTextureState(new TextureStateShard(WavifySpriteHandler.WAVE_ATLAS_ID, false, false))
+                            .setTransparencyState(TRANSLUCENT_TRANSPARENCY)
+                            .setCullState(NO_CULL)
+                            .setLightmapState(LIGHTMAP)
+                            .setOverlayState(OVERLAY)
+                            .setOutputState(TRANSLUCENT_TARGET)
+                            .createCompositeState(true));
+        }
     }
 
     public static void init(IEventBus modEventBus) {
