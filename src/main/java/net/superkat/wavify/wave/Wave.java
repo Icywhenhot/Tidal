@@ -357,9 +357,8 @@ public class Wave {
     }
 
     public int getLight() {
-
-        long dayTime = this.level.getGameTime();
-        if (canFullMoonGlow() && (int)(dayTime / 24000L % 8L) == 0 && dayTime % 24000L >= 12000)
+        long time = this.level.getOverworldClockTime();
+        if (WavifyConfig.fullMoonGlow && canFullMoonGlow() && time / 24000L % 8L == 0 && time % 24000L >= 12000)
             return LightCoordsUtil.pack(15, 15);
         BlockPos pos = this.getBlockPos().offset(0, 1, 0);
         int blockLight = this.level.getBrightness(LightLayer.BLOCK, pos);
@@ -372,7 +371,7 @@ public class Wave {
     }
 
     public float getRenderYSink() {
-        return -0.5f;
+        return -0.5f + (float) WavifyConfig.waveYOffset;
     }
 
     public int getRenderColumnCount() {
