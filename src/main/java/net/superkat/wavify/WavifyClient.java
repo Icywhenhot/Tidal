@@ -20,6 +20,7 @@ import net.superkat.wavify.particles.BigSplashParticle;
 import net.superkat.wavify.particles.SplashParticle;
 import net.superkat.wavify.particles.SprayParticle;
 import net.superkat.wavify.sprite.WavifySpriteHandler;
+import net.superkat.wavify.util.FrameWatch;
 
 public class WavifyClient implements ClientModInitializer {
 
@@ -47,6 +48,7 @@ public class WavifyClient implements ClientModInitializer {
         });
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            FrameWatch.tick(client);
             if (client.level == null || client.player == null) {
                 ClientState.SOUND.hardReset();
                 return;
@@ -79,7 +81,11 @@ public class WavifyClient implements ClientModInitializer {
             if(mc.level == null) return;
             context.submitNodeCollector().submitCustom(AFTER_TERRAIN, new CustomFeatureRenderer.Submit(
                     context.poseStack().last().copy(), getWaveRenderLayer(),
-                    (pose, consumer) -> ClientState.wavesIn(mc.level).render(consumer, context)));
+                    (pose, consumer) -> {
+                        FrameWatch.begin();
+                        ClientState.wavesIn(mc.level).render(consumer, context);
+                        FrameWatch.end();
+                    }));
         });
 
         ResourceManagerHelper.get(PackType.CLIENT_RESOURCES).registerReloadListener(ClientState.SPRITES);
