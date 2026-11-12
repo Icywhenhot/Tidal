@@ -21,6 +21,7 @@ import net.superkat.wavify.particles.BigSplashParticle;
 import net.superkat.wavify.particles.SplashParticle;
 import net.superkat.wavify.particles.SprayParticle;
 import net.superkat.wavify.sprite.WavifySpriteHandler;
+import net.superkat.wavify.util.FrameWatch;
 
 public class WavifyClient {
 
@@ -81,6 +82,7 @@ public class WavifyClient {
     private static void onClientTick(TickEvent.ClientTickEvent event) {
         if (event.phase != TickEvent.Phase.END) return;
         Minecraft client = Minecraft.getInstance();
+        FrameWatch.tick(client);
         if (client.level == null || client.player == null) {
             ClientState.SOUND.hardReset();
             return;
@@ -92,7 +94,9 @@ public class WavifyClient {
         if (event.phase != TickEvent.Phase.END) return;
         if (Minecraft.getInstance().player == null) return;
         if (event.level instanceof ClientLevel level) {
+            FrameWatch.begin();
             ClientState.wavesIn(level).tick();
+            FrameWatch.end();
         }
     }
 
@@ -125,6 +129,7 @@ public class WavifyClient {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null) return;
 
+        FrameWatch.begin();
         RenderType layer = getWaveRenderLayer();
 
         Tesselator tesselator = Tesselator.getInstance();
@@ -135,11 +140,12 @@ public class WavifyClient {
         ClientState.wavesIn(mc.level).render(event.getPoseStack(), buffer);
 
         BufferBuilder.RenderedBuffer builtBuffer = buffer.endOrDiscardIfEmpty();
-        if (builtBuffer == null) return;
-
-        layer.setupRenderState();
-        BufferUploader.drawWithShader(builtBuffer);
-        layer.clearRenderState();
+        if (builtBuffer != null) {
+            layer.setupRenderState();
+            BufferUploader.drawWithShader(builtBuffer);
+            layer.clearRenderState();
+        }
+        FrameWatch.end();
     }
 
     private static void onPlayerLoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {

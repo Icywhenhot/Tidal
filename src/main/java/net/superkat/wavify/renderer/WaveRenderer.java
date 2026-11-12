@@ -21,10 +21,10 @@ import net.superkat.wavify.sprite.WavifySpriteHandler;
 import net.superkat.wavify.sprite.WavifySprites;
 import net.superkat.wavify.wave.WavifyWaveHandler;
 import net.superkat.wavify.wave.Wave;
+import it.unimi.dsi.fastutil.objects.Object2LongMap;
 import org.joml.Matrix4f;
 
 import java.util.List;
-import java.util.Set;
 
 public class WaveRenderer {
     private static final float WAVE_FOAM_Y_OFFSET = 0.08f;
@@ -46,14 +46,19 @@ public class WaveRenderer {
     }
 
     public void render(PoseStack poseStack, BufferBuilder buffer) {
-        List<Wave> waves = this.handler.getWaves();
-        if (waves == null || waves.isEmpty()) return;
-
         Minecraft mc = Minecraft.getInstance();
         float tickDelta = mc.getFrameTime();
         Camera camera = mc.gameRenderer.getMainCamera();
 
-        float shaderSink = IrisCompat.isShaderPackActive() ? (float) WavifyConfig.shaderWaveYSink : 0f;
+        List<Wave> waves = this.handler.getWaves();
+        if (!waves.isEmpty()) renderWaves(poseStack, buffer, camera, waves, tickDelta);
+
+        if (WavifyConfig.enableWetOverlay) renderOverlays(poseStack, buffer, camera, this.handler.level.getGameTime() + tickDelta);
+        this.handler.fx.render(poseStack.last().pose(), buffer, camera, tickDelta);
+    }
+
+    private void renderWaves(PoseStack poseStack, BufferBuilder buffer, Camera camera, List<Wave> waves, float tickDelta) {
+        float shaderSink = IrisCompat.waveSink();
 
         Sheets sheets = new Sheets(
                 this.spriteHandler.getWaveSprite(WavifySprites.MOVING_TEXTURE_ID),
@@ -67,8 +72,6 @@ public class WaveRenderer {
         for (Wave wave : waves) {
             renderWave(poseStack, buffer, camera, wave, tickDelta, sheets, shaderSink);
         }
-
-        if (WavifyConfig.enableWetOverlay) renderOverlays(poseStack, buffer, camera, handler.coveredBlocks);
     }
 
     private void renderWave(PoseStack matrices, VertexConsumer buffer, Camera camera, Wave wave, float delta,
@@ -93,7 +96,7 @@ public class WaveRenderer {
         WaveSprite white = washingUp ? sheets.topWashingWhite() : sheets.movingWhite();
 
         Paint paint = new Paint(wave.red, wave.green, wave.blue, wave.alpha * (float) WavifyConfig.waveOpacity,
-                wave.alpha * (float) WavifyConfig.foamOpacity, wave.getLight());
+                Math.min(1f, wave.alpha * (float) WavifyConfig.foamOpacity * wave.getFoamAlpha()), wave.getLight());
 
         int age = wave.getAge();
         int maxAge = wave.getMaxAge();
@@ -162,15 +165,20 @@ public class WaveRenderer {
                 .color(red, green, blue, alpha).uv(uv.u1(), uv.v1()).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(light).normal(0f, 1f, 0f).endVertex();
     }
 
-    public void renderOverlays(PoseStack poseStack, VertexConsumer buffer, Camera camera, Set<BlockPos> coveredBlocks) {
-        if (coveredBlocks.isEmpty()) return;
+    public void renderOverlays(PoseStack poseStack, VertexConsumer buffer, Camera camera, float now) {
+        if (this.handler.wetBlocks.isEmpty()) return;
         TextureAtlasSprite sprite = this.spriteHandler.getSprite(WavifySprites.WET_OVERLAY_TEXTURE_ID);
-        for (BlockPos covered : coveredBlocks) {
-            renderCoverOverlay(poseStack, buffer, camera, covered, sprite);
+        float dry = WavifyConfig.wetSandDryTime;
+        for (Object2LongMap.Entry<BlockPos> wet : this.handler.wetBlocks.object2LongEntrySet()) {
+            float since = Math.max(0f, now - wet.getLongValue() - 10f);
+            float left = dry <= 0f ? 1f : Mth.clamp(1f - since / dry, 0f, 1f);
+            float a = 0.25f * left * left;
+            if (a <= 0.005f) continue;
+            renderCoverOverlay(poseStack, buffer, camera, wet.getKey(), sprite, a);
         }
     }
 
-    private void renderCoverOverlay(PoseStack matrices, VertexConsumer buffer, Camera camera, BlockPos pos, TextureAtlasSprite sprite) {
+    private void renderCoverOverlay(PoseStack matrices, VertexConsumer buffer, Camera camera, BlockPos pos, TextureAtlasSprite sprite, float alpha) {
         Vec3 cameraPos = camera.getPosition();
         Vec3 transPos = Vec3.atBottomCenterOf(pos).subtract(cameraPos);
 
@@ -186,17 +194,22 @@ public class WaveRenderer {
         Matrix4f matrix4f = matrices.last().pose();
 
         buffer.vertex(matrix4f, 0f, 0f, 0f)
-                .color(0.1f, 0.1f, 0.25f, 0.25f).uv(u0, v0).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(light).normal(0f, 1f, 0f).endVertex();
+                .color(0.1f, 0.1f, 0.25f, alpha).uv(u0, v0).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(light).normal(0f, 1f, 0f).endVertex();
 
         buffer.vertex(matrix4f, 0f, 0f, 1f)
-                .color(0.1f, 0.1f, 0.25f, 0.25f).uv(u0, v1).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(light).normal(0f, 1f, 0f).endVertex();
+                .color(0.1f, 0.1f, 0.25f, alpha).uv(u0, v1).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(light).normal(0f, 1f, 0f).endVertex();
 
         buffer.vertex(matrix4f, 1f, 0f, 1f)
-                .color(0.1f, 0.1f, 0.25f, 0.25f).uv(u1, v1).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(light).normal(0f, 1f, 0f).endVertex();
+                .color(0.1f, 0.1f, 0.25f, alpha).uv(u1, v1).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(light).normal(0f, 1f, 0f).endVertex();
 
         buffer.vertex(matrix4f, 1f, 0f, 0f)
-                .color(0.1f, 0.1f, 0.25f, 0.25f).uv(u1, v0).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(light).normal(0f, 1f, 0f).endVertex();
+                .color(0.1f, 0.1f, 0.25f, alpha).uv(u1, v0).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(light).normal(0f, 1f, 0f).endVertex();
 
         matrices.popPose();
+    }
+
+    public static void foam(Matrix4f pose, VertexConsumer buffer, float x, float y, float z, float u, float v, float alpha, int light) {
+        buffer.vertex(pose, x, y, z)
+                .color(1f, 1f, 1f, alpha).uv(u, v).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(light).normal(0f, 1f, 0f).endVertex();
     }
 }
