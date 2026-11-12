@@ -2,10 +2,15 @@ package net.superkat.wavify.wave;
 
 import com.google.common.collect.Queues;
 import com.google.common.collect.Sets;
+import it.unimi.dsi.fastutil.longs.Long2ByteOpenHashMap;
+import it.unimi.dsi.fastutil.longs.LongArrayList;
+import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.tags.BiomeTags;
+import net.minecraft.core.Holder;
+import net.superkat.wavify.util.WaterBiomes;
+import net.minecraft.world.level.biome.Biome;
 import net.minecraft.util.Mth;
 import net.superkat.wavify.river.RiverFlow;
 import net.superkat.wavify.scan.SitePos;
@@ -21,12 +26,65 @@ public final class ShoreCheck {
 
     private static final int LANDMASS_CAP = 768;
 
+    private static final int SEA_CAP = 2048;
+
     private record Walk(boolean river, boolean ocean) {
     }
 
-    public static boolean isOceanConnected(ClientLevel level, BlockPos spawn, float yaw) {
+    public static boolean isOceanConnected(ClientLevel level, BlockPos spawn, float yaw, BlockPos shore, Long2ByteOpenHashMap seaWater) {
         Walk w = walk(level, spawn, yaw, -1, 96);
-        return !w.river() && w.ocean();
+        if (w.river()) return false;
+        return w.ocean() || reachesSea(level, shore, seaWater);
+    }
+
+    private static boolean reachesSea(ClientLevel level, BlockPos start, Long2ByteOpenHashMap seaWater) {
+        byte known = seaWater.get(packXZ(start.getX(), start.getZ()));
+        if (known != 0) return known == 1;
+
+        LongOpenHashSet visited = new LongOpenHashSet();
+        LongArrayList body = new LongArrayList();
+        Queue<BlockPos> queue = Queues.newArrayDeque();
+        queue.add(start);
+        visited.add(packXZ(start.getX(), start.getZ()));
+        boolean sea = false;
+
+        flood:
+        while (!queue.isEmpty()) {
+            BlockPos current = queue.poll();
+            Holder<Biome> biome = level.getBiome(current);
+            if (WaterBiomes.isOcean(biome)) {
+                sea = true;
+                break;
+            }
+            if (WaterBiomes.isRiver(biome)) continue;
+
+            long key = packXZ(current.getX(), current.getZ());
+            if (seaWater.get(key) == 1) {
+                sea = true;
+                break;
+            }
+            body.add(key);
+            if (body.size() > SEA_CAP) {
+                sea = true;
+                break;
+            }
+
+            for (Direction dir : Direction.Plane.HORIZONTAL) {
+                int nx = current.getX() + dir.getStepX();
+                int nz = current.getZ() + dir.getStepZ();
+                if (!visited.add(packXZ(nx, nz))) continue;
+                if (!level.getChunkSource().hasChunk(nx >> 4, nz >> 4)) {
+                    sea = true;
+                    break flood;
+                }
+                int y = RiverFlow.surfaceWaterY(level, nx + 0.5, nz + 0.5, current.getY());
+                if (y != Integer.MIN_VALUE) queue.add(new BlockPos(nx, y, nz));
+            }
+        }
+
+        byte result = (byte) (sea ? 1 : 2);
+        for (int i = 0; i < body.size(); i++) seaWater.put(body.getLong(i), result);
+        return sea;
     }
 
     public static boolean isPathSafe(ClientLevel level, BlockPos spawn, float yaw) {
@@ -40,7 +98,7 @@ public final class ShoreCheck {
         double x = from.getX() + 0.5;
         double z = from.getZ() + 0.5;
         int prefY = from.getY() - 1;
-        boolean ocean = level.getBiome(from).is(BiomeTags.IS_OCEAN);
+        boolean ocean = WaterBiomes.isOcean(level.getBiome(from));
 
         int cellX = Integer.MIN_VALUE;
         int cellZ = Integer.MIN_VALUE;
@@ -60,7 +118,7 @@ public final class ShoreCheck {
             prefY = water.getY();
 
             if (RiverFlow.isRiverWater(level, water)) return new Walk(true, ocean);
-            if (level.getBiome(water).is(BiomeTags.IS_OCEAN)) ocean = true;
+            if (WaterBiomes.isOcean(level.getBiome(water))) ocean = true;
         }
 
         return new Walk(false, ocean);

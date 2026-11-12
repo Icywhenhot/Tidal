@@ -3,6 +3,7 @@ package net.superkat.wavify.wave;
 import com.google.common.collect.Sets;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.world.entity.Entity;
@@ -302,6 +303,10 @@ public class Wave {
     public void updateBeneathBlock() {
         this.beneathBlock = this.level.getBlockState(this.getBlockPos().offset(0, -1, 0));
         this.aboveWater = WavifyWaveHandler.stateIsWater(beneathBlock);
+        if (!this.aboveWater && !this.washingUp && WavifyConfig.iceAndSlush && this.beneathBlock.is(BlockTags.ICE)) {
+            this.drowningAway = true;
+            this.aboveWater = true;
+        }
     }
 
     public AABB getBoundingBox() {
@@ -357,9 +362,8 @@ public class Wave {
     }
 
     public int getLight() {
-
-        long dayTime = this.level.getGameTime();
-        if (canFullMoonGlow() && (int)(dayTime / 24000L % 8L) == 0 && dayTime % 24000L >= 12000)
+        long time = this.level.getOverworldClockTime();
+        if (WavifyConfig.fullMoonGlow && canFullMoonGlow() && time / 24000L % 8L == 0 && time % 24000L >= 12000)
             return LightCoordsUtil.pack(15, 15);
         BlockPos pos = this.getBlockPos().offset(0, 1, 0);
         int blockLight = this.level.getBrightness(LightLayer.BLOCK, pos);
@@ -371,8 +375,12 @@ public class Wave {
         return true;
     }
 
+    public float getFoamAlpha() {
+        return 1f;
+    }
+
     public float getRenderYSink() {
-        return -0.5f;
+        return -0.5f + (float) WavifyConfig.waveYOffset;
     }
 
     public int getRenderColumnCount() {

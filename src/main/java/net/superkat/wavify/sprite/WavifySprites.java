@@ -15,4 +15,12 @@ public class WavifySprites {
     public static final Identifier BOTTOM_WASHING_WHITE_ID = Identifier.fromNamespaceAndPath(MOD_ID, "washing_bottom_white");
 
     public static final Identifier WET_OVERLAY_TEXTURE_ID = Identifier.fromNamespaceAndPath(MOD_ID, "wet_overlay");
+    public static final Identifier RIPPLE_ID = Identifier.fromNamespaceAndPath(MOD_ID, "ripple");
+    public static final Identifier WAKE_LINE_ID = Identifier.fromNamespaceAndPath(MOD_ID, "wake_line");
+    public static final Identifier FOAM_PUFF_ID = Identifier.fromNamespaceAndPath(MOD_ID, "foam_puff");
+    public static final Identifier[] SLUSH_IDS = {
+            Identifier.fromNamespaceAndPath(MOD_ID, "slush_1"),
+            Identifier.fromNamespaceAndPath(MOD_ID, "slush_2"),
+            Identifier.fromNamespaceAndPath(MOD_ID, "slush_3")
+    };
 }

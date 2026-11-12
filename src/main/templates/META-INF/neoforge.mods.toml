@@ -29,3 +29,17 @@ type="required"
 versionRange="${minecraft_version_range}"
 ordering="NONE"
 side="CLIENT"
+
+[[dependencies.${mod_id}]]
+modId="dynamicwaters"
+type="optional"
+versionRange="[0,)"
+ordering="AFTER"
+side="BOTH"
+
+[[dependencies.${mod_id}]]
+modId="streamsreflowing"
+type="optional"
+versionRange="[0,)"
+ordering="AFTER"
+side="BOTH"
