@@ -72,6 +72,10 @@ mixin {
 repositories {
     flatDir { dirs 'libs' }
     maven { url = 'https://maven.shedaniel.me/' }
+    maven {
+        url = 'https://api.modrinth.com/maven'
+        content { includeGroup 'maven.modrinth' }
+    }
 }
 
 dependencies {
@@ -82,6 +86,9 @@ dependencies {
     if (file('libs/dynamicwaters-10.0.0.jar').exists()) {
         runtimeOnly fg.deobf("blank:dynamicwaters:10.0.0")
     }
+
+    runtimeOnly fg.deobf('maven.modrinth:small-ships:2.0.2-forge-1.20.1')
+    runtimeOnly fg.deobf('maven.modrinth:alekiships:1.0.14')
 }
 
 tasks.named('processResources', ProcessResources).configure {

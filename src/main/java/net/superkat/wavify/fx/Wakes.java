@@ -8,6 +8,8 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
@@ -47,6 +49,7 @@ public class Wakes {
         float foam;
         float spray;
         boolean left;
+        float hull = 1f;
     }
 
     private final ClientLevel level;
@@ -67,10 +70,13 @@ public class Wakes {
         }
         RandomSource r = this.level.getRandom();
 
-        for (Entity e : this.level.entitiesForRendering()) {
-            if (!(e instanceof Boat boat) || boat.distanceToSqr(player) > 96 * 96) continue;
-            Trail t = this.trails.computeIfAbsent(boat.getId(), k -> new Trail());
+        for (Entity boat : this.level.entitiesForRendering()) {
+            if (boat.distanceToSqr(player) > 96 * 96) continue;
+            float k = hull(boat);
+            if (k <= 0f) continue;
+            Trail t = this.trails.computeIfAbsent(boat.getId(), id -> new Trail());
             t.seen = time;
+            t.hull = k;
 
             double dx = boat.getX() - boat.xo;
             double dz = boat.getZ() - boat.zo;
@@ -88,10 +94,10 @@ public class Wakes {
             float nx = (float) -fz;
             float nz = (float) fx;
 
-            double sx = boat.getX() - fx * 0.7;
-            double sz = boat.getZ() - fz * 0.7;
+            double sx = boat.getX() - fx * 0.7 * k;
+            double sz = boat.getZ() - fz * 0.7 * k;
             double top = SurfaceFx.top(this.level, sx, sz, Mth.floor(boat.getY()));
-            if (Double.isNaN(top) || Math.abs(boat.getY() - top) > 0.7) {
+            if (Double.isNaN(top) || Math.abs(boat.getY() - top) > 0.4 + 0.3 * k) {
                 t.gap = true;
                 continue;
             }
@@ -101,40 +107,41 @@ public class Wakes {
             float rate = Mth.clamp(speed / FULL, 0f, 1.3f);
             if (speed < 0.04f) continue;
 
-            t.foam += rate * 2.45f * amt;
+            float grow = Mth.sqrt(k);
+            t.foam += rate * 2.45f * amt * k;
             while (t.foam >= 1f) {
                 t.foam -= 1f;
-                double back = 0.2 + r.nextDouble() * 0.9;
-                double side = (r.nextDouble() - 0.5) * 1.1;
+                double back = (0.2 + r.nextDouble() * 0.9) * k;
+                double side = (r.nextDouble() - 0.5) * 1.1 * k;
                 double px = boat.getX() - fx * back + nx * side;
                 double pz = boat.getZ() - fz * back + nz * side;
                 float vx = (float) (dx * 0.6 + nx * r.nextGaussian() * 0.01);
                 float vz = (float) (dz * 0.6 + nz * r.nextGaussian() * 0.01);
-                float size = 0.28f + 0.12f * rate + r.nextFloat() * 0.08f;
+                float size = (0.28f + 0.12f * rate + r.nextFloat() * 0.08f) * grow;
                 this.fx.puff(px, top, pz, vx, vz, size, size * 1.35f, 13 + r.nextInt(10), 0.88f);
             }
 
-            t.spray += rate * rate * 1.26f * amt;
+            t.spray += rate * rate * 1.26f * amt * k;
             while (t.spray >= 1f) {
                 t.spray -= 1f;
                 t.left = !t.left;
                 int side = t.left ? 1 : -1;
-                double along = -0.3 + r.nextDouble() * 1.0;
-                double px = boat.getX() + fx * along + nx * side * 0.66;
-                double pz = boat.getZ() + fz * along + nz * side * 0.66;
+                double along = (-0.3 + r.nextDouble() * 1.0) * k;
+                double px = boat.getX() + fx * along + nx * side * 0.66 * k;
+                double pz = boat.getZ() + fz * along + nz * side * 0.66 * k;
                 float out = 0.04f + 0.05f * rate + r.nextFloat() * 0.02f;
                 float vx = (float) (dx * 0.5) + nx * side * out;
                 float vz = (float) (dz * 0.5) + nz * side * out;
-                float size = 0.22f + 0.1f * rate;
+                float size = (0.22f + 0.1f * rate) * grow;
                 this.fx.puff(px, top, pz, vx, vz, size, size * 1.6f, 8 + r.nextInt(6), 0.85f);
             }
 
             if (speed > 0.2f) {
-                int n = FrameWatch.roll((speed - 0.17f) * 4.2f * amt, r);
+                int n = FrameWatch.roll((speed - 0.17f) * 4.2f * amt * grow, r);
                 for (int i = 0; i < n; i++) {
                     int side = r.nextBoolean() ? 1 : -1;
-                    double bx = boat.getX() + fx * 1.0 + nx * side * 0.5;
-                    double bz = boat.getZ() + fz * 1.0 + nz * side * 0.5;
+                    double bx = boat.getX() + fx * k + nx * side * 0.5 * k;
+                    double bz = boat.getZ() + fz * k + nz * side * 0.5 * k;
                     double out = 0.06 + r.nextDouble() * 0.08;
                     this.level.addParticle(WavifyParticles.SPLASH_PARTICLE.get(), bx, top + 0.1, bz,
                             nx * side * out + fx * speed * 0.5, 0.1 + r.nextDouble() * 0.12, nz * side * out + fz * speed * 0.5);
@@ -179,6 +186,14 @@ public class Wakes {
         t.lz += ddz * f;
     }
 
+    private static float hull(Entity e) {
+        if (e instanceof Boat) return Math.max(1f, e.getBbWidth() / 1.375f);
+        ResourceLocation id = BuiltInRegistries.ENTITY_TYPE.getKey(e.getType());
+        if (!id.getNamespace().equals("alekiships")) return 0f;
+        String path = id.getPath();
+        return path.startsWith("rowboat/") || path.startsWith("sloop/") ? e.getBbWidth() / 1.375f : 0f;
+    }
+
     private int light(double x, double y, double z) {
         return LevelRenderer.getLightColor(this.level, BlockPos.containing(x, y + 0.5, z));
     }
@@ -191,6 +206,7 @@ public class Wakes {
         float now = time + delta;
 
         for (Trail t : this.trails.values()) {
+            float grow = Mth.sqrt(t.hull);
             for (int side = -1; side <= 1; side += 2) {
                 this.line.clear();
                 for (Pt pt : t.pts) {
@@ -202,8 +218,8 @@ public class Wakes {
                     float a = fade(age, pt.speed()) * foam;
                     float sway = 0.14f * Math.min(1f, age / 12f) * Mth.clamp(pt.speed() / FULL, 0.3f, 1f)
                             * Mth.sin((float) (pt.dist() / SWAY * Mth.TWO_PI) - now * 0.22f);
-                    float off = side * (HULL + pt.speed() * age * SPREAD + sway);
-                    float half = 0.2f + age * 0.004f;
+                    float off = side * (HULL * t.hull + pt.speed() * age * SPREAD + sway);
+                    float half = (0.2f + age * 0.004f) * grow;
                     this.line.add(new float[]{
                             (float) (pt.x() - cam.x) + pt.nx() * off,
                             (float) (pt.y() - cam.y),

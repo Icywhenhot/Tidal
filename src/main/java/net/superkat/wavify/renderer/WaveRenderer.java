@@ -87,7 +87,7 @@ public class WaveRenderer {
         matrices.mulPose(Axis.YP.rotationDegrees(-wave.getYaw(delta) + 90));
         matrices.mulPose(Axis.XP.rotationDegrees(wave.pitch));
         float scale = wave.scale;
-        matrices.scale(scale, 1, scale);
+        matrices.scale(scale, wave.height, scale);
 
         Matrix4f posMatrix = matrices.last().pose();
 

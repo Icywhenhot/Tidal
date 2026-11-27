@@ -67,6 +67,7 @@ public final class WavifyConfig {
     private static final ForgeConfigSpec.IntValue CHUNK_UPDATES_RESCAN_AMOUNT_VALUE;
     private static final ForgeConfigSpec.IntValue SPAWN_DISTANCE_VALUE;
     private static final ForgeConfigSpec.DoubleValue WEATHER_INTENSITY_VALUE;
+    private static final ForgeConfigSpec.DoubleValue OCEAN_WAVE_SIZE_VALUE;
     private static final ForgeConfigSpec.DoubleValue WAVE_OPACITY_VALUE;
     private static final ForgeConfigSpec.DoubleValue FOAM_OPACITY_VALUE;
     private static final ForgeConfigSpec.BooleanValue FULL_MOON_GLOW_VALUE;
@@ -112,6 +113,9 @@ public final class WavifyConfig {
         WEATHER_INTENSITY_VALUE = BUILDER.comment("How much rain and thunderstorms whip up the waves. 0 = weather has no effect.")
                 .translation("wavify.configuration.weather_intensity")
                 .defineInRange("weatherIntensity", 1.0D, 0.0D, 2.0D);
+        OCEAN_WAVE_SIZE_VALUE = BUILDER.comment("Size of ocean and shoreline waves. Lower it for calmer, smaller surf.")
+                .translation("wavify.configuration.ocean_wave_size")
+                .defineInRange("oceanWaveSize", 1.0D, 0.25D, 1.5D);
         BUILDER.pop();
 
         BUILDER.translation("wavify.configuration." + APPEARANCE).push(APPEARANCE);
@@ -217,6 +221,7 @@ public final class WavifyConfig {
     public static int chunkUpdatesRescanAmount = 50;
     public static int spawnDistance = 8;
     public static double weatherIntensity = 1.0;
+    public static double oceanWaveSize = 1.0;
     public static double waveOpacity = 1.0;
     public static double foamOpacity = 1.0;
     public static boolean fullMoonGlow = false;
@@ -277,6 +282,7 @@ public final class WavifyConfig {
         chunkUpdatesRescanAmount = CHUNK_UPDATES_RESCAN_AMOUNT_VALUE.get();
         spawnDistance = SPAWN_DISTANCE_VALUE.get();
         weatherIntensity = WEATHER_INTENSITY_VALUE.get();
+        oceanWaveSize = OCEAN_WAVE_SIZE_VALUE.get();
         waveOpacity = WAVE_OPACITY_VALUE.get();
         foamOpacity = FOAM_OPACITY_VALUE.get();
         fullMoonGlow = FULL_MOON_GLOW_VALUE.get();
