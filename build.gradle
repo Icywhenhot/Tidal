@@ -69,7 +69,17 @@ configurations {
     runtimeClasspath.extendsFrom localRuntime
 }
 
+repositories {
+    exclusiveContent {
+        forRepository {
+            maven { url = 'https://api.modrinth.com/maven' }
+        }
+        filter { includeGroup 'maven.modrinth' }
+    }
+}
+
 dependencies {
+    localRuntime 'maven.modrinth:small-ships:2.0.2-neoforge-1.21.1'
 }
 
 def generateModMetadata = tasks.register("generateModMetadata", ProcessResources) {

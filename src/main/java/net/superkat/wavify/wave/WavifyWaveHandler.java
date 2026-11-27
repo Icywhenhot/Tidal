@@ -173,6 +173,7 @@ public class WavifyWaveHandler {
             Wave wave = new Wave(this.level, spawnPos, yaw, yOffset, bigWave);
             int width = (int) Mth.clamp(connected.size() * 1.5, 1, 3);
             wave.setWidth(width);
+            wave.resize((float) WavifyConfig.oceanWaveSize);
             wave.velX *= 1f + 0.35f * this.storm;
             wave.velZ *= 1f + 0.35f * this.storm;
             this.waves.add(wave);

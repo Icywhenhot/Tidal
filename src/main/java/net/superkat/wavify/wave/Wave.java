@@ -36,6 +36,7 @@ public class Wave {
     public float scale;
     public float width;
     public float length;
+    public float height = 1f;
     public float pitch = 0f;
     public float x;
     public float y;
@@ -320,6 +321,13 @@ public class Wave {
 
     public void setWidth(int width) {
         this.width = width;
+    }
+
+    public void resize(float size) {
+        this.scale *= size;
+        this.length *= size;
+        this.height = size;
+        syncBoxToCurrentPosition();
     }
 
     public void updateWaterColor() {

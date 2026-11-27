@@ -21,6 +21,8 @@
   "wavify.configuration.spawn_distance": "Spawn Distance",
   "wavify.configuration.weather_intensity": "Weather Intensity",
   "wavify.configuration.weather_intensity.tooltip": "How much rain and thunderstorms whip up the waves. Storms make waves bigger, faster and more frequent. 0 turns it off.",
+  "wavify.configuration.ocean_wave_size": "Ocean Wave Size",
+  "wavify.configuration.ocean_wave_size.tooltip": "Makes ocean and beach waves smaller or bigger. Lower values look better on small shorelines. Doesn't affect river waves.",
   "wavify.configuration.wave_opacity": "Wave Opacity",
   "wavify.configuration.wave_opacity.tooltip": "How see-through the colored part of the wave is. Lower it to see what is under the waves.",
   "wavify.configuration.foam_opacity": "Foam Opacity",
