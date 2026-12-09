@@ -10,7 +10,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext;
+import net.fabricmc.fabric.api.client.rendering.v1.level.LevelSubmitContext;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.tags.FluidTags;
@@ -78,7 +78,7 @@ public class WavifyWaveHandler {
         wavifyTick();
     }
 
-    public void render(VertexConsumer buffer, LevelRenderContext context) {
+    public void render(VertexConsumer buffer, LevelSubmitContext context) {
         this.renderer.render(buffer, context);
     }
 
@@ -171,7 +171,7 @@ public class WavifyWaveHandler {
             }
 
             Wave wave = new Wave(this.level, spawnPos, yaw, yOffset, bigWave);
-            int width = (int) Mth.clamp(connected.size() * 1.5, 1, 3);
+            int width = (int) Math.clamp(connected.size() * 1.5, 1, 3);
             wave.setWidth(width);
             wave.velX *= 1f + 0.35f * this.storm;
             wave.velZ *= 1f + 0.35f * this.storm;

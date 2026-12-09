@@ -39,8 +39,7 @@ public class WavifySpriteHandler implements SimpleResourceReloadListener<SpriteL
     @Override
     public CompletableFuture<SpriteLoader.Preparations> load(ResourceManager manager, Executor executor) {
         if(this.atlas == null) {
-            this.atlas = new TextureAtlas(WAVE_ATLAS_ID);
-            Minecraft.getInstance().getTextureManager().register(this.atlas.location(), this.atlas);
+            this.atlas = new TextureAtlas(Minecraft.getInstance().getTextureManager(), WAVE_ATLAS_ID);
         }
 
         return SpriteLoader.create(this.atlas)

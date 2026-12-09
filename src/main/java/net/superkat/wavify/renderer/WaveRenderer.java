@@ -2,7 +2,7 @@ package net.superkat.wavify.renderer;
 
 import net.minecraft.client.Minecraft;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext;
+import net.fabricmc.fabric.api.client.rendering.v1.level.LevelSubmitContext;
 import net.minecraft.client.Camera;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
@@ -47,7 +47,7 @@ public class WaveRenderer {
         this.level = level;
     }
 
-    public void render(VertexConsumer buffer, LevelRenderContext context) {
+    public void render(VertexConsumer buffer, LevelSubmitContext context) {
         Minecraft mc = Minecraft.getInstance();
         float tickDelta = mc.getDeltaTracker().getGameTimeDeltaPartialTick(false);
         Camera camera = mc.gameRenderer.mainCamera();
@@ -187,7 +187,7 @@ public class WaveRenderer {
         for (Object2LongMap.Entry<BlockPos> wet : this.handler.wetBlocks.object2LongEntrySet()) {
             BlockPos covered = wet.getKey();
             float since = Math.max(0f, now - wet.getLongValue() - 10f);
-            float left = dry <= 0f ? 1f : Mth.clamp(1f - since / dry, 0f, 1f);
+            float left = dry <= 0f ? 1f : Math.clamp(1f - since / dry, 0f, 1f);
             float a = 0.25f * left * left;
             if (a <= 0.005f) continue;
             float x = (float) (covered.getX() - cameraPos.x);

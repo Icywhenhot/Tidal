@@ -97,7 +97,7 @@ public class Wakes {
 
             if (speed >= 0.03f) lay(t, sx, top, sz, nx, nz, time, speed);
 
-            float rate = Mth.clamp(speed / FULL, 0f, 1.3f);
+            float rate = Math.clamp(speed / FULL, 0f, 1.3f);
             if (speed < 0.04f) continue;
 
             t.foam += rate * 2.45f * amt;
@@ -199,7 +199,7 @@ public class Wakes {
                     }
                     float age = now - pt.born();
                     float a = fade(age, pt.speed()) * foam;
-                    float sway = 0.14f * Math.min(1f, age / 12f) * Mth.clamp(pt.speed() / FULL, 0.3f, 1f)
+                    float sway = 0.14f * Math.min(1f, age / 12f) * Math.clamp(pt.speed() / FULL, 0.3f, 1f)
                             * Mth.sin((float) (pt.dist() / SWAY * Mth.TWO_PI) - now * 0.22f);
                     float off = side * (HULL + pt.speed() * age * SPREAD + sway);
                     float half = 0.2f + age * 0.004f;
@@ -278,6 +278,6 @@ public class Wakes {
     private static float fade(float age, float speed) {
         if (age >= LIFE) return 0f;
         float left = 1f - age / LIFE;
-        return Math.min(1f, age / 3f) * left * (float) Math.sqrt(left) * Mth.clamp(speed / 0.25f, 0.35f, 1f) * 0.45f;
+        return Math.min(1f, age / 3f) * left * (float) Math.sqrt(left) * Math.clamp(speed / 0.25f, 0.35f, 1f) * 0.45f;
     }
 }

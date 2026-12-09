@@ -5,7 +5,6 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.resources.sounds.AbstractTickableSoundInstance;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.util.Mth;
 
 public class WaveAmbientSoundInstance extends AbstractTickableSoundInstance {
     private static final float FADE_PER_TICK = 1f / 70f;
@@ -55,6 +54,6 @@ public class WaveAmbientSoundInstance extends AbstractTickableSoundInstance {
             this.done = true;
         }
 
-        this.volume = Mth.clamp(this.volume, 0f, 1f);
+        this.volume = Math.clamp(this.volume, 0f, 1f);
     }
 }

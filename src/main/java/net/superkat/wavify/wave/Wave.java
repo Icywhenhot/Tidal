@@ -255,7 +255,7 @@ public class Wave {
         if (!washingUp && !aboveWater && !drowningAway) {
             if (beneathBlock.isAir()) {
                 this.waterfallMode = true;
-                this.velY = Mth.clamp(this.velY - 0.01f, -1.5f, 0);
+                this.velY = Math.clamp(this.velY - 0.01f, -1.5f, 0);
                 this.pitch += 1 + Math.abs(velY) * 5;
             } else {
                 this.velY = 0;
