@@ -25,6 +25,8 @@ public class WavifySpriteHandler extends SimplePreparableReloadListener<WavifySp
 
     public TextureAtlas atlas;
 
+    private boolean loaded;
+
     private final Map<Identifier, WaveSprite> waveSprites = new HashMap<>();
 
     public record AtlasPreparations(TextureAtlas atlas, SpriteLoader.Preparations stitchResult) {
@@ -40,7 +42,7 @@ public class WavifySpriteHandler extends SimplePreparableReloadListener<WavifySp
 
     @Override
     protected AtlasPreparations prepare(ResourceManager manager, ProfilerFiller profiler) {
-        TextureAtlas atlas = this.atlas == null ? new TextureAtlas(WAVE_ATLAS_ID) : this.atlas;
+        TextureAtlas atlas = this.atlas == null ? new TextureAtlas(Minecraft.getInstance().getTextureManager(), WAVE_ATLAS_ID) : this.atlas;
         SpriteLoader.Preparations stitchResult = SpriteLoader.create(atlas)
                 .loadAndStitch(manager, TEXTURE_SOURCE_PATH, 0, Runnable::run, METADATA_READERS)
                 .join();
@@ -49,13 +51,11 @@ public class WavifySpriteHandler extends SimplePreparableReloadListener<WavifySp
 
     @Override
     protected void apply(AtlasPreparations preparations, ResourceManager manager, ProfilerFiller profiler) {
-        if (this.atlas != preparations.atlas()) {
-            this.atlas = preparations.atlas();
-            Minecraft.getInstance().getTextureManager().register(this.atlas.location(), this.atlas);
-        }
+        this.atlas = preparations.atlas();
 
         this.atlas.upload(preparations.stitchResult());
         this.waveSprites.clear();
+        this.loaded = true;
 
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null || mc.player == null) return;
@@ -65,7 +65,12 @@ public class WavifySpriteHandler extends SimplePreparableReloadListener<WavifySp
         wavifyWorld.wavify$wavifyWaveHandler().waterHandler.rebuild();
     }
 
+    public boolean loaded() {
+        return this.loaded;
+    }
+
     public void clearAtlas() {
+        this.loaded = false;
         this.waveSprites.clear();
         if (this.atlas != null) {
             this.atlas.clearTextureData();

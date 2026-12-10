@@ -10,7 +10,6 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.levelgen.Heightmap;
-import net.minecraft.world.level.material.FlowingFluid;
 import net.minecraft.world.level.material.FluidState;
 import net.superkat.wavify.WavifyParticles;
 import net.superkat.wavify.config.WavifyConfig;
@@ -80,7 +79,7 @@ public class Falls {
         for (int i = 0; i < 96; i++) {
             m.move(0, -1, 0);
             below = this.level.getFluidState(m);
-            if (!below.is(FluidTags.WATER) || !below.getOptionalValue(FlowingFluid.FALLING).orElse(false)) break;
+            if (!below.is(FluidTags.WATER) || !below.isFalling()) break;
             drop++;
         }
         if (drop < 2 || below == null) {

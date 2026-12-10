@@ -55,12 +55,12 @@ public class RiverWave extends Wave {
         this.waterY = spawnWater.getY();
 
         int rawWidth = RiverFlow.banksAt(world, this.x, this.z, this.waterY, dirX, dirZ, 5).width();
-        int width = Mth.clamp(rawWidth, 3, 9);
+        int width = Math.clamp(rawWidth, 3, 9);
         if ((width & 1) == 0) width = Math.max(3, width - 1);
         this.setWidth(width);
 
         int depth = RiverFlow.depthAt(world, spawnWater, 4);
-        this.travelSpeed = (float) Mth.clamp((0.072 + depth * 0.012) * 1.2, 0.090, 0.150) * style.speed * (1f + 0.3f * storm);
+        this.travelSpeed = (float) Math.clamp((0.072 + depth * 0.012) * 1.2, 0.090, 0.150) * style.speed * (1f + 0.3f * storm);
 
         float sizeJitter = 0.82f + world.getRandom().nextFloat() * 0.36f;
         this.scale = Math.max(1.7f, (1.55f + this.width * 0.24f) * sizeJitter);
@@ -99,7 +99,7 @@ public class RiverWave extends Wave {
 
     @Override
     public int getRenderColumnCount() {
-        int columns = Mth.clamp(Math.round(this.width) + 2, this.style.minColumns, this.style.maxColumns);
+        int columns = Math.clamp(Math.round(this.width) + 2, this.style.minColumns, this.style.maxColumns);
         if ((columns & 1) == 0) columns = columns < this.style.maxColumns ? columns + 1 : columns - 1;
         return columns;
     }
@@ -282,7 +282,7 @@ public class RiverWave extends Wave {
             float p = (float) (this.distanceTraveled / this.distanceBudget);
             float out = 1f;
             if (p > this.fadeStart) {
-                float k = Mth.clamp(1f - (p - this.fadeStart) / (1f - this.fadeStart), 0f, 1f);
+                float k = Math.clamp(1f - (p - this.fadeStart) / (1f - this.fadeStart), 0f, 1f);
                 out = k * k * (3f - 2f * k);
             }
             this.alpha = Math.min(this.alpha + 0.03f, this.maxAlpha * out);

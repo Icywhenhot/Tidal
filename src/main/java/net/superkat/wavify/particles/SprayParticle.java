@@ -49,7 +49,7 @@ public class SprayParticle extends SingleQuadParticle {
 
         this.lifetime = (int) (50 + (intensity * 5f));
 
-        this.quadSize = Mth.clamp(intensity * 4f, 1f, params.getScale() * 2f);
+        this.quadSize = Math.clamp(intensity * 4f, 1f, params.getScale() * 2f);
         this.hasPhysics = true;
         this.gravity = 0.5f;
 
@@ -85,7 +85,7 @@ public class SprayParticle extends SingleQuadParticle {
                         this.x + this.random.nextGaussian(), this.y + 1,
                         this.z + this.random.nextGaussian(),
                         this.random.nextGaussian() * 0.05f,
-                        Math.abs(this.level.getRandom().nextGaussian()) * 0.1f + Mth.clamp(intensity, 0.1, 0.3),
+                        Math.abs(this.level.getRandom().nextGaussian()) * 0.1f + Math.clamp(intensity, 0.1, 0.3),
                         this.random.nextGaussian() * 0.05f);
 
                 this.level.addParticle(ParticleTypes.BUBBLE,

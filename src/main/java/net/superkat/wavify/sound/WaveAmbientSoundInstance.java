@@ -55,6 +55,6 @@ public class WaveAmbientSoundInstance extends AbstractTickableSoundInstance {
             this.done = true;
         }
 
-        this.volume = Mth.clamp(this.volume, 0f, 1f);
+        this.volume = Math.clamp(this.volume, 0f, 1f);
     }
 }

@@ -26,6 +26,6 @@ public record WaveSprite(TextureAtlasSprite sprite, int frameTime, int frames) {
             return Math.floorMod(age / this.frameTime, this.frames);
         }
         if (maxAge <= 0) return 0;
-        return Mth.clamp((int) ((float) age / maxAge * this.frames), 0, this.frames - 1);
+        return Math.clamp((int) ((float) age / maxAge * this.frames), 0, this.frames - 1);
     }
 }

@@ -84,8 +84,8 @@ public class WaveRenderer {
         Vec3 cameraPos = camera.position();
 
         matrices.translate(wave.getX(delta) - cameraPos.x, wave.getY(delta) - cameraPos.y, wave.getZ(delta) - cameraPos.z);
-        matrices.mulPose(Axis.YP.rotationDegrees(-wave.getYaw(delta) + 90));
-        matrices.mulPose(Axis.XP.rotationDegrees(wave.pitch));
+        matrices.rotateDegrees(Axis.YP, -wave.getYaw(delta) + 90);
+        matrices.rotateDegrees(Axis.XP, wave.pitch);
         matrices.scale(wave.scale, 1, wave.scale);
 
         boolean washingUp = wave.isWashingUp();
@@ -187,7 +187,7 @@ public class WaveRenderer {
         for (Object2LongMap.Entry<BlockPos> wet : this.handler.wetBlocks.object2LongEntrySet()) {
             BlockPos covered = wet.getKey();
             float since = Math.max(0f, now - wet.getLongValue() - 10f);
-            float left = dry <= 0f ? 1f : Mth.clamp(1f - since / dry, 0f, 1f);
+            float left = dry <= 0f ? 1f : Math.clamp(1f - since / dry, 0f, 1f);
             float a = 0.25f * left * left;
             if (a <= 0.005f) continue;
             float x = (float) (covered.getX() - cameraPos.x);

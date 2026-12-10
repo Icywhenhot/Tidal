@@ -63,10 +63,10 @@ public class Decal {
         if (age < 0f) return 0f;
         float t = age / this.life;
         if (this.kind == SLUSH) {
-            return this.peak * Math.min(1f, age / 20f) * Mth.clamp((this.life - age) / 40f, 0f, 1f);
+            return this.peak * Math.min(1f, age / 20f) * Math.clamp((this.life - age) / 40f, 0f, 1f);
         }
         if (this.kind == PUFF) {
-            return this.peak * Math.min(1f, age / 1.5f) * Mth.clamp((1f - t) / 0.35f, 0f, 1f);
+            return this.peak * Math.min(1f, age / 1.5f) * Math.clamp((1f - t) / 0.35f, 0f, 1f);
         }
         float left = 1f - t;
         return this.peak * Math.min(1f, age / 2f) * left * (float) Math.sqrt(left);

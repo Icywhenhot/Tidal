@@ -170,7 +170,7 @@ public class WavifyWaveHandler {
             }
 
             Wave wave = new Wave(this.level, spawnPos, yaw, yOffset, bigWave);
-            int width = (int) Mth.clamp(connected.size() * 1.5, 1, 3);
+            int width = (int) Math.clamp(connected.size() * 1.5, 1, 3);
             wave.setWidth(width);
             wave.velX *= 1f + 0.35f * this.storm;
             wave.velZ *= 1f + 0.35f * this.storm;
@@ -195,7 +195,7 @@ public class WavifyWaveHandler {
                 SitePos site = this.waterHandler.getSiteForPos(check);
                 if (site == null || !site.yawCalculated || site.posCount() < 50) continue;
                 if (Math.abs(site.yaw - yaw) > 15) continue;
-                stack.add(new BlockPos(check));
+                stack.add(check.immutable());
             }
 
             if (stack.isEmpty()) break;
